@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11100e">
+<title>Mezmur</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#11100e;--panel:#1c1a17;--panel2:#25221d;--gold:#d8b36a;--muted:#aaa39a;--white:#f6f1e8;--line:#39342c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:system-ui,-apple-system,"Noto Sans Ethiopic",sans-serif}
+header{padding:22px 18px 15px;background:linear-gradient(145deg,#242019,#11100e);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;color:var(--gold);font-weight:800;letter-spacing:2px;font-size:13px}
+.brand span{font-size:24px}h1{font-size:29px;margin:13px 0 3px}header p{margin:0;color:var(--muted);font-size:13px}
+main{padding:16px 16px 90px;max-width:720px;margin:auto}
+.search{width:100%;padding:15px;border-radius:14px;background:var(--panel);border:1px solid var(--line);color:var(--white);font-size:16px;outline:none}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:23px 0 12px}
+.sectionhead h2{font-size:16px;margin:0}.small{color:var(--muted);font-size:12px}
+.categories{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.cat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;text-align:left;color:var(--white);font-size:15px}
+.cat b{display:block;color:var(--gold);font-size:20px;margin-bottom:5px}
+.cat.active{border-color:var(--gold);background:#2a251b}
+.list{display:grid;gap:10px}
+.song{background:var(--panel);border:1px solid var(--line);padding:14px;border-radius:14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.song h3{font-size:16px;margin:0 0 4px}.song p{font-size:12px;color:var(--muted);margin:0}
+button{cursor:pointer;font:inherit}.star{border:0;background:transparent;color:var(--gold);font-size:24px;padding:4px}
+.primary{background:var(--gold);color:#17130d;border:0;border-radius:12px;padding:13px 16px;font-weight:700}
+.secondary{background:var(--panel2);color:var(--white);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.empty{padding:22px;text-align:center;color:var(--muted);background:var(--panel);border-radius:14px;line-height:1.6}
+nav{position:fixed;bottom:0;left:0;right:0;background:#171512;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));z-index:8}
+nav button{background:none;border:0;color:var(--muted);font-size:12px;display:grid;gap:3px;justify-items:center}
+nav button.active{color:var(--gold)}nav i{font-style:normal;font-size:20px}
+dialog{background:var(--panel);color:var(--white);border:1px solid var(--line);border-radius:18px;width:min(92%,600px);max-height:85vh;padding:20px}
+dialog::backdrop{background:#000b}.lyrics{white-space:pre-wrap;line-height:1.9;font-size:20px;margin:18px 0}
+input,textarea,select{font:inherit}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}
+.field{width:100%;background:#11100e;color:var(--white);border:1px solid var(--line);padding:12px;border-radius:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><span>✥</span> MEZMUR</div>
+ <h1>መዝሙራት</h1>
+ <p>የኢትዮጵያ ኦርቶዶክስ መዝሙራት ቤተ-መጻሕፍት</p>
+</header>
+<main>
+ <section id="home">
+  <input id="search" class="search" placeholder="መዝሙር ፈልግ… / Search lyrics" autocomplete="off">
+  <div class="sectionhead"><h2>ምድቦች</h2><span class="small">Categories</span></div>
+  <div class="categories" id="categories"></div>
+  <div class="sectionhead"><h2 id="listTitle">ሁሉም መዝሙራት</h2><span class="small" id="count">0</span></div>
+  <div class="list" id="songs"></div>
+ </section>
+ <section id="favorites" class="hidden">
+  <div class="sectionhead"><h2>የተወደዱ መዝሙራት</h2></div><div class="list" id="favoriteSongs"></div>
+ </section>
+ <section id="add" class="hidden">
+  <div class="sectionhead"><h2>መዝሙር ጨምር</h2></div>
+  <label>የመዝሙር ርዕስ / Title</label><input id="newTitle" class="field" placeholder="ርዕስ">
+  <label>ምድብ / Category</label><select id="newCategory" class="field"></select>
+  <label>ቋንቋ / Language</label><select id="newLanguage" class="field"><option>አማርኛ</option><option>ግዕዝ</option><option>አማርኛ እና ግዕዝ</option></select>
+  <label>የመዝሙር ግጥም / Lyrics</label><textarea id="newLyrics" class="field" rows="9" placeholder="የመዝሙሩን ግጥም እዚህ ያስገቡ…"></textarea>
+  <p class="small">Only add lyrics you wrote, have permission to share, or that are confirmed public domain.</p>
+  <button class="primary" id="saveSong">መዝሙሩን አስቀምጥ</button>
+ </section>
+</main>
+<nav>
+ <button data-tab="home" class="active"><i>⌂</i>Home</button>
+ <button data-tab="favorites"><i>♡</i>Favorites</button>
+ <button data-tab="add"><i>＋</i>Add</button>
+</nav>
+<dialog id="reader">
+ <div class="brand">✥ MEZMUR</div><h2 id="readerTitle"></h2><div class="small" id="readerMeta"></div>
+ <div class="actions"><button class="secondary" id="smaller">A−</button><button class="secondary" id="larger">A＋</button><button class="secondary" id="share">Share</button></div>
+ <div class="lyrics" id="readerLyrics"></div>
+ <button class="secondary" id="closeReader">Close</button>
+</dialog>
+<script>
+const categories=["ሁሉም","ጥምቀት","ማርያም","ኢየሱስ","ቅዱሳን","መስቀል","ትንሳኤ","ልደት","ሰንበት ት/ቤት","ሌሎች"];
+let songs=JSON.parse(localStorage.getItem("mezmur_songs")||"[]");
+let favorites=JSON.parse(localStorage.getItem("mezmur_favorites")||"[]");
+let selected="ሁሉም",fontSize=20;
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem("mezmur_songs",JSON.stringify(songs));localStorage.setItem("mezmur_favorites",JSON.stringify(favorites))}
+function renderCategories(){
+ $("categories").innerHTML=categories.slice(1).map(c=>`<button class="cat ${selected===c?'active':''}" data-cat="${c}"><b>✥</b>${c}</button>`).join("");
+ $("categories").querySelectorAll("button").forEach(b=>b.onclick=()=>{selected=b.dataset.cat;renderCategories();renderSongs()});
+ $("newCategory").innerHTML=categories.slice(1).map(c=>`<option>${c}</option>`).join("");
+}
+function songCard(s){return `<div class="song"><div data-open="${s.id}" style="flex:1;min-width:0"><h3>${esc(s.title)}</h3><p>${esc(s.category)} · ${esc(s.language||"አማርኛ")}</p></div><button class="star" data-star="${s.id}" aria-label="Favorite">${favorites.includes(s.id)?"★":"☆"}</button></div>`}
+function esc(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function bindCards(root){root.querySelectorAll("[data-open]").forEach(x=>x.onclick=()=>openSong(x.dataset.open));root.querySelectorAll("[data-star]").forEach(x=>x.onclick=()=>{let id=x.dataset.star;favorites=favorites.includes(id)?favorites.filter(a=>a!==id):[...favorites,id];persist();renderSongs();renderFavorites()})}
+function renderSongs(){
+ const q=$("search").value.trim().toLowerCase();
+ let filtered=songs.filter(s=>(selected==="ሁሉም"||s.category===selected)&&(!q||(s.title+" "+s.lyrics+" "+s.category).toLowerCase().includes(q)));
+ $("listTitle").textContent=selected==="ሁሉም"?"ሁሉም መዝሙራት":selected;
+ $("count").textContent=filtered.length+" songs";
+ $("songs").innerHTML=filtered.length?filtered.map(songCard).join(""):`<div class="empty">ገና መዝሙር አልተጨመረም።<br>Use “Add” to add verified lyrics to your library.</div>`;
+ bindCards($("songs"));
+}
+function renderFavorites(){let list=songs.filter(s=>favorites.includes(s.id));$("favoriteSongs").innerHTML=list.length?list.map(songCard).join(""):`<div class="empty">የተወደዱ መዝሙሮች እዚህ ይታያሉ።</div>`;bindCards($("favoriteSongs"))}
+function openSong(id){let s=songs.find(x=>x.id===id);if(!s)return;$("readerTitle").textContent=s.title;$("readerMeta").textContent=s.category+" · "+(s.language||"አማርኛ");$("readerLyrics").textContent=s.lyrics;$("readerLyrics").style.fontSize=fontSize+"px";$("reader").showModal();$("share").onclick=async()=>{let txt=s.title+"\n\n"+s.lyrics;if(navigator.share){try{await navigator.share({title:s.title,text:txt})}catch(e){}}else{await navigator.clipboard.writeText(txt);alert("Copied")}}}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));["home","favorites","add"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.tab));if(b.dataset.tab==="favorites")renderFavorites()});
+$("search").addEventListener("input",renderSongs);
+$("saveSong").onclick=()=>{let title=$("newTitle").value.trim(),lyrics=$("newLyrics").value.trim();if(!title||!lyrics){alert("Please enter a title and lyrics.");return}songs.unshift({id:Date.now().toString(),title,category:$("newCategory").value,language:$("newLanguage").value,lyrics});persist();$("newTitle").value="";$("newLyrics").value="";selected="ሁሉም";document.querySelector('[data-tab="home"]').click();renderCategories();renderSongs();alert("መዝሙሩ ተቀምጧል!")};
+$("closeReader").onclick=()=>$("reader").close();
+$("smaller").onclick=()=>{fontSize=Math.max(14,fontSize-2);$("readerLyrics").style.fontSize=fontSize+"px"};
+$("larger").onclick=()=>{fontSize=Math.min(34,fontSize+2);$("readerLyrics").style.fontSize=fontSize+"px"};
+renderCategories();renderSongs();renderFavorites();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>

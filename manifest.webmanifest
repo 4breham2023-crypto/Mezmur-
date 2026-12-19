@@ -1,0 +1,10 @@
+{
+  "name": "Mezmur - Ethiopian Orthodox Lyrics",
+  "short_name": "Mezmur",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#11100e",
+  "theme_color": "#11100e",
+  "description": "Ethiopian Orthodox mezmur lyrics library",
+  "icons": []
+}
